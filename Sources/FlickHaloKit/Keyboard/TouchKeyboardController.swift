@@ -62,7 +62,8 @@ public final class TouchKeyboardController {
     private var caretUpdate: Task<Void, Never>?
     private var locked = false
     private var resolvingTap = false
-    private let log = Logger(subsystem: "io.github.gurara-nya.FlickHalo", category: "Keyboard")
+    private var rimePrepared = false
+    private let log = Logger(subsystem: "io.github.nomothings.FlickHaloWeType", category: "Keyboard")
     private var lastScreen: NSScreen?
     var active: Bool { gate.visible }
 
@@ -83,7 +84,8 @@ public final class TouchKeyboardController {
                 stroke,
                 to: target,
                 paste: self.preferences.paste,
-                allowSecure: self.preferences.allowSecureInput
+                allowSecure: self.preferences.allowSecureInput,
+                preferSessionTap: self.preferences.language == .system
             ) {
                 await self.valid(version)
             }
@@ -170,9 +172,18 @@ public final class TouchKeyboardController {
         observer.start()
         hardware.start()
         log.notice("Keyboard ready, AX \(AXIsProcessTrusted(), privacy: .public), HID \(self.preferences.connected, privacy: .public)")
+        prepareRimeIfNeeded()
+    }
+
+    private func prepareRimeIfNeeded() {
+        guard preferences.language == .chinese, !rimePrepared else { return }
+        rimePrepared = true
         Task {
             do { try await RimePinyin.shared.prepare() }
-            catch { self.preferences.notice = "拼音词典未载入，请重新安装完整的轻环应用" }
+            catch {
+                self.rimePrepared = false
+                self.preferences.notice = "拼音词典未载入，请重新安装完整的应用"
+            }
         }
     }
 
@@ -186,6 +197,7 @@ public final class TouchKeyboardController {
             view.cancel()
             view.page = 0
             view.language = preferences.language
+            prepareRimeIfNeeded()
         }
         view.floating = preferences.floating
         view.keyFlicks = preferences.keyFlicks
@@ -548,6 +560,10 @@ public final class TouchKeyboardController {
                 tell("密码框已启用安全直输（仅英文/符号）")
                 return
             }
+            if preferences.language == .system {
+                WeTypeVoiceBridge.postWeTypeLanguageShiftTap()
+                return
+            }
             preferences.language = preferences.language == .chinese ? .english : .chinese
             return
         case .mode:
@@ -555,7 +571,7 @@ public final class TouchKeyboardController {
                 toggleSystemKeyboard()
                 return
             }
-            preferences.language = preferences.language == .chinese ? .english : (preferences.language == .english ? .system : .chinese)
+            preferences.language = preferences.language == .system ? .chinese : (preferences.language == .chinese ? .english : .system)
             return
         case .systemKeyboard:
             toggleSystemKeyboard()
@@ -579,6 +595,10 @@ public final class TouchKeyboardController {
         case .microphone:
             view.modifiers.command = false
             guard !secureNow, let owner, target?.localEditor == nil else { return }
+            if owner.settings.orbTapVoiceEngine == .externalIME {
+                owner.triggerExternalVoiceInput()
+                return
+            }
             let version = session.generation
             Task {
                 guard await valid(version) else { return }

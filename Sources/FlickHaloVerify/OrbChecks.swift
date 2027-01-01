@@ -52,11 +52,11 @@ func orbPositionChecks(store: CredentialStore) -> [(Bool, String)] {
     var bareLetter = OrbHotkey()
     bareLetter.key = "A"
     bareLetter.command = false
-    let newCommands: [OrbCommand] = [.returnKey, .shiftReturn, .tab, .space, .forwardDelete, .systemKeyboard, .missionControl, .screenshot]
-    let agentPlist = LaunchAtLogin.launchAgentDictionary(bundlePath: "/Applications/FlickHalo.app")
+    let newCommands: [OrbCommand] = [.returnKey, .shiftReturn, .tab, .space, .forwardDelete, .systemKeyboard, .externalVoice, .missionControl, .screenshot]
+    let agentPlist = LaunchAtLogin.launchAgentDictionary(bundlePath: "/Applications/FlickHalo-WeType.app")
     let agentArgs = agentPlist["ProgramArguments"] as? [String] ?? []
-    let agentValid = (agentPlist["Label"] as? String) == "io.github.gurara-nya.FlickHalo"
-        && agentArgs == ["/usr/bin/open", "-a", "/Applications/FlickHalo.app"]
+    let agentValid = (agentPlist["Label"] as? String) == "io.github.nomothings.FlickHaloWeType"
+        && agentArgs == ["/usr/bin/open", "-a", "/Applications/FlickHalo-WeType.app"]
         && (agentPlist["RunAtLoad"] as? Bool) == true
     return [(updated.orbMoveDelay == 0.7 && custom[0] == .command(.paste) && custom[4] == .command(.copy) && custom[7] == .command(.snippets) && Set(custom.prefix(8)).count == 8,
              "Custom commands swap existing slots and persist with the hold delay"),

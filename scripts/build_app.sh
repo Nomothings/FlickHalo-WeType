@@ -11,7 +11,7 @@ OUT_DIR="$ROOT_DIR/dist"
 mkdir -p "$OUT_DIR"
 STAGING="$(mktemp -d "$ROOT_DIR/.build/FlickHalo-package.XXXXXXXX")"
 trap 'rm -r -- "$STAGING"' EXIT
-APP="$STAGING/FlickHalo.app"
+APP="$STAGING/FlickHalo-WeType.app"
 ICONSET="$STAGING/FlickHalo.iconset"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$ICONSET"
 
@@ -35,10 +35,10 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/FlickHalo.icns"
 
-codesign --force --sign - "$APP"
+codesign --force --sign - --identifier io.github.nomothings.FlickHaloWeType "$APP"
 codesign --verify --strict --deep "$APP"
-if [ -e "$OUT_DIR/FlickHalo.app" ]; then
-    mv "$OUT_DIR/FlickHalo.app" "$STAGING/prior.app"
+if [ -e "$OUT_DIR/FlickHalo-WeType.app" ]; then
+    mv "$OUT_DIR/FlickHalo-WeType.app" "$STAGING/prior.app"
 fi
-mv "$APP" "$OUT_DIR/FlickHalo.app"
-echo "Built $OUT_DIR/FlickHalo.app"
+mv "$APP" "$OUT_DIR/FlickHalo-WeType.app"
+echo "Built $OUT_DIR/FlickHalo-WeType.app"

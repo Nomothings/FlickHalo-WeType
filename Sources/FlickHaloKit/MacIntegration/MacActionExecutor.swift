@@ -528,4 +528,24 @@ public enum MacActionExecutor {
         if char == " " { return (CGKeyCode(kVK_Space), []) }
         return nil
     }
+
+    /// Maps any printable US-ASCII single-character key (letters, digits, unshifted or shifted punctuation)
+    /// into a hardware virtual key Stroke so macOS InputMethodKit (e.g. WeType) handles composition & punctuation natively.
+    package static func systemKeyStroke(for value: String) -> Stroke? {
+        if mapKeyNameToCode(value) != nil {
+            return .key(value, value.first?.isUppercase == true ? .maskShift : [])
+        }
+        guard value.count == 1, let ch = value.first else { return nil }
+        let shiftedBase: [Character: String] = [
+            "!": "1", "@": "2", "#": "3", "$": "4", "%": "5",
+            "^": "6", "&": "7", "*": "8", "(": "9", ")": "0",
+            "_": "-", "+": "=", "{": "[", "}": "]", "|": "\\",
+            ":": ";", "\"": "'", "<": ",", ">": ".", "?": "/", "~": "`"
+        ]
+        if let base = shiftedBase[ch] {
+            return .key(base, .maskShift)
+        }
+        if ch == " " { return .key("space") }
+        return nil
+    }
 }

@@ -268,7 +268,7 @@ extension KeySurface {
         case .symbols: label = page == 1 ? "#+=" : "123"
         case .language:
             if secureMode { label = "EN" }
-            else { label = language == .chinese ? "中 / 英" : (language == .system ? "系统" : "EN / 中") }
+            else { label = language == .chinese ? "中 / 英" : (language == .system ? "中 / 英" : "EN / 中") }
             point = compact ? 13 : 16
         case .space:
             label = touch.scrubbed ? "←   移动光标   →" :
@@ -376,7 +376,8 @@ extension KeySurface {
                 text(label, rect: CGRect(x: rect.minX + 10, y: rect.minY, width: rect.width - 10, height: rect.height),
                      size: compact ? 12.5 : 14, weight: .semibold, color: ink.withAlphaComponent(0.88))
             } else {
-                let label = message.isEmpty ? language.rawValue : message
+                let defaultModeLabel = language == .system ? "微信 / 系统" : language.rawValue
+                let label = message.isEmpty ? defaultModeLabel : message
                 text(label, rect: rect, size: compact ? 14 : 15.5, weight: .medium, color: ink.withAlphaComponent(0.82))
                 if message.isEmpty {
                     let gap = CGFloat(label.count) * (compact ? 7 : 8) + 4

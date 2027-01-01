@@ -141,8 +141,8 @@ package final class KeyboardSession {
             guard active, version == revision, composition.words.indices.contains(index) else { return nil }
             action = .pick(index)
         case .glyph(let value):
-            if language == .system, MacActionExecutor.mapKeyNameToCode(value) != nil {
-                return .key(value, value.first?.isUppercase == true ? .maskShift : [])
+            if language == .system, let stroke = MacActionExecutor.systemKeyStroke(for: value) {
+                return stroke
             }
             if language == .chinese, value.count == 1,
                ("abcdefghijklmnopqrstuvwxyz".contains(value) || (active && value == "'")) {

@@ -125,11 +125,14 @@ private struct SettingsPane: View {
         let settings = coordinator.settings
         switch section {
         case .asr:
+            if settings.orbTapVoiceEngine == .externalIME {
+                return 316
+            }
             let recording: CGFloat = settings.autoStopOnSilence ? 42 : 0
             switch settings.asrBackend {
-            case .appleSpeech: return 396 + recording
-            case .openAIRealtime: return 480 + recording
-            case .openAIWhisper: return 522 + recording
+            case .appleSpeech: return 510 + recording
+            case .openAIRealtime: return 594 + recording
+            case .openAIWhisper: return 636 + recording
             }
         case .llmAndActions: return 556
         case .dictionary: return 370
@@ -174,9 +177,35 @@ private struct DictationSettings: View {
     @Bindable var coordinator: AppCoordinator
     @ViewState private var devices = InputChoice.connected()
     @ViewState private var localModel = false
+    @ViewState private var weTypeInstalled = false
 
     var body: some View {
         @Bindable var settings = coordinator.settings
+        Section {
+            Picker("单点语音模式", selection: $settings.orbTapVoiceEngine) {
+                ForEach(OrbTapVoiceEngine.allCases) { mode in Text(mode.title).tag(mode) }
+            }
+            if settings.orbTapVoiceEngine == .externalIME {
+                Picker("语音触发快捷键", selection: $settings.externalVoiceTrigger) {
+                    ForEach(ExternalVoiceTrigger.allCases) { trigger in Text(trigger.title).tag(trigger) }
+                }
+                Toggle("触发前自动切换到微信输入法（WeType）", isOn: $settings.autoSelectWeTypeBeforeVoice)
+                LabeledContent("微信输入法状态") {
+                    Text(weTypeInstalled ? "已检测到微信输入法" : "未检测到（仍会正常发送快捷键）")
+                        .foregroundStyle(.secondary)
+                    Button("测试触发") {
+                        coordinator.triggerExternalVoiceInput()
+                    }
+                }
+                .onAppear { weTypeInstalled = WeTypeVoiceBridge.isWeTypeInstalled() }
+            }
+        } header: {
+            Text("悬浮球与键盘语音")
+        } footer: {
+            Text(settings.orbTapVoiceEngine.subtitle)
+        }
+
+        if settings.orbTapVoiceEngine == .builtIn {
         Section("输入") {
             Picker("麦克风", selection: $settings.microphoneID) {
                 Text("跟随系统").tag("")
@@ -236,6 +265,7 @@ private struct DictationSettings: View {
                         .monospacedDigit().frame(width: 52, alignment: .trailing)
                 }
             }
+        }
         }
     }
 

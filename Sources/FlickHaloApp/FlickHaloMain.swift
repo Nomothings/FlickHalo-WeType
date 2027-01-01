@@ -8,6 +8,7 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     private var floatingPanel: NonActivatingPanel!
     private var settingsController: SettingsWindowController!
     private var statusItem: NSStatusItem!
+    private var voiceMenuItem: NSMenuItem?
     private var systemKeyboardMenuItem: NSMenuItem?
     private var automaticKeyboardMenuItem: NSMenuItem?
     private var launchAtLoginMenuItem: NSMenuItem?
@@ -59,11 +60,11 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     // Let AppKit deliver standard shortcuts to the active field editor.
     private func setupEditingMenu() {
         let main = NSMenu()
-        let appMenu = NSMenu(title: "FlickHalo")
-        main.addItem(withTitle: "FlickHalo", action: nil, keyEquivalent: "").submenu = appMenu
+        let appMenu = NSMenu(title: "FlickHalo-WeType")
+        main.addItem(withTitle: "FlickHalo-WeType", action: nil, keyEquivalent: "").submenu = appMenu
         appMenu.addItem(withTitle: "设置…", action: #selector(openSettings), keyEquivalent: ",").target = self
         appMenu.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        appMenu.addItem(withTitle: "退出 FlickHalo", action: #selector(quitApp), keyEquivalent: "q").target = self
+        appMenu.addItem(withTitle: "退出 FlickHalo-WeType", action: #selector(quitApp), keyEquivalent: "q").target = self
         let edit = NSMenu(title: "编辑")
         main.addItem(withTitle: "编辑", action: nil, keyEquivalent: "").submenu = edit
         edit.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
@@ -89,14 +90,16 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
             item.target = self
             return item
         }
-        add("打开听写", PodTab.voice.systemImage, #selector(expandVoicePod))
-        add("问 AI", PodTab.askAI.systemImage, #selector(expandAskAIPod))
+        voiceMenuItem = add("触发微信语音（左 ⌥）", "mic.fill", #selector(triggerVoiceFromMenu))
         add("切换触控键盘", "keyboard", #selector(toggleKeyboard))
         automaticKeyboardMenuItem = add("点输入框自动弹出", "keyboard.badge.ellipsis", #selector(toggleAutomaticKeyboard))
         systemKeyboardMenuItem = add("切换系统辅助功能键盘", "accessibility", #selector(toggleSystemKeyboard))
         add("键盘设置…", "slider.horizontal.3", #selector(openKeyboardSettings))
+        menu.addItem(.separator())
+        add("打开内置听写草稿", PodTab.voice.systemImage, #selector(expandVoicePod))
         add("快捷键", PodTab.keystrip.systemImage, #selector(expandKeystripPod))
         add("短语", PodTab.snippets.systemImage, #selector(expandSnippets))
+        add("问 AI", PodTab.askAI.systemImage, #selector(expandAskAIPod))
         menu.addItem(.separator())
         add("收起", "chevron.down", #selector(collapseToOrb))
         add("重置悬浮窗位置", "arrow.counterclockwise", #selector(resetPanelPosition))
@@ -104,10 +107,10 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
         menu.addItem(.separator())
         launchAtLoginMenuItem = add("登录时自动启动", "sunrise", #selector(toggleLaunchAtLogin))
         add("设置…", "gearshape", #selector(openSettings), key: ",")
-        add("关于 FlickHalo · 轻环", "info.circle", #selector(showAbout))
+        add("关于 FlickHalo-WeType", "info.circle", #selector(showAbout))
         add("项目主页", "link", #selector(openProject))
         menu.addItem(.separator())
-        add("退出 FlickHalo", "power", #selector(quitApp), key: "q")
+        add("退出 FlickHalo-WeType", "power", #selector(quitApp), key: "q")
         statusItem.menu = menu
     }
 
@@ -116,6 +119,14 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
         let symbol = isRecording ? "mic.circle.fill" : "waveform.circle.fill"
         button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "FlickHalo")
         button.image?.isTemplate = true
+    }
+
+    @objc private func triggerVoiceFromMenu() {
+        if coordinator.settings.orbTapVoiceEngine == .externalIME {
+            coordinator.triggerExternalVoiceInput()
+        } else {
+            expandVoicePod()
+        }
     }
 
     @objc private func expandVoicePod() {
@@ -129,6 +140,13 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        if let voiceItem = voiceMenuItem {
+            if coordinator.settings.orbTapVoiceEngine == .externalIME {
+                voiceItem.title = "触发微信语音（\(coordinator.settings.externalVoiceTrigger.shortBadge)）"
+            } else {
+                voiceItem.title = "开始内置听写"
+            }
+        }
         automaticKeyboardMenuItem?.state = coordinator.keyboard.automatic ? .on : .off
         if let item = systemKeyboardMenuItem {
             let enabled = coordinator.keyboard.refreshSystemKeyboardState()
@@ -185,11 +203,14 @@ final class FlickHaloAppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegat
 
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: [.applicationName: "FlickHalo · 轻环"])
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .applicationName: "FlickHalo-WeType",
+            .credits: NSAttributedString(string: "WeType (微信输入法) pass-through & voice edition.\nBased on Gurara-nya/FlickHalo (GPL-3.0).")
+        ])
     }
 
     @objc private func openProject() {
-        if let url = URL(string: "https://github.com/Gurara-nya/FlickHalo") {
+        if let url = URL(string: "https://github.com/Nomothings/FlickHalo-WeType") {
             NSWorkspace.shared.open(url)
         }
     }

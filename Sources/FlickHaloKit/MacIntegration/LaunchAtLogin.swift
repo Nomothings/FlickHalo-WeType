@@ -12,7 +12,7 @@ public enum LaunchAtLogin {
         case launchAgent
     }
 
-    private static let agentLabel = "io.github.gurara-nya.FlickHalo"
+    private static let agentLabel = "io.github.nomothings.FlickHaloWeType"
 
     private static var agentURL: URL {
         FileManager.default.homeDirectoryForCurrentUser
@@ -51,7 +51,7 @@ public enum LaunchAtLogin {
                     return (true, nil)
                 case .requiresApproval:
                     removeFallbackAgent()
-                    return (true, "请在「系统设置 → 通用 → 登录项」中允许 FlickHalo。")
+                    return (true, "请在「系统设置 → 通用 → 登录项」中允许 FlickHalo-WeType。")
                 default:
                     break
                 }
@@ -61,7 +61,7 @@ public enum LaunchAtLogin {
 
             let bundleURL = Bundle.main.bundleURL
             guard bundleURL.pathExtension == "app" else {
-                return (false, "请先将 FlickHalo.app 放入「应用程序」并运行后再开启开机自启。")
+                return (false, "请先将 FlickHalo-WeType.app 放入「应用程序」并运行后再开启开机自启。")
             }
             do {
                 try installFallbackAgent(bundlePath: bundleURL.path)

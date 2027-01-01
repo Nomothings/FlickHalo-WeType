@@ -8,6 +8,19 @@ public final class AppSettings {
     private let defaults: UserDefaults
     private let credentialStore: CredentialStore
 
+    // MARK: - Orb Single-Tap Voice Engine (WeType / External IME vs Built-in)
+    public var orbTapVoiceEngine: OrbTapVoiceEngine {
+        didSet { defaults.set(orbTapVoiceEngine.rawValue, forKey: Keys.orbTapVoiceEngine) }
+    }
+
+    public var externalVoiceTrigger: ExternalVoiceTrigger {
+        didSet { defaults.set(externalVoiceTrigger.rawValue, forKey: Keys.externalVoiceTrigger) }
+    }
+
+    public var autoSelectWeTypeBeforeVoice: Bool {
+        didSet { defaults.set(autoSelectWeTypeBeforeVoice, forKey: Keys.autoSelectWeTypeBeforeVoice) }
+    }
+
     // MARK: - ASR Settings
     /// Empty follows the current system default when opening an input.
     public var microphoneID: String {
@@ -187,6 +200,10 @@ public final class AppSettings {
         self.defaults = defaults
         self.credentialStore = credentialStore
 
+        self.orbTapVoiceEngine = OrbTapVoiceEngine(rawValue: defaults.string(forKey: Keys.orbTapVoiceEngine) ?? "") ?? .externalIME
+        self.externalVoiceTrigger = ExternalVoiceTrigger(rawValue: defaults.string(forKey: Keys.externalVoiceTrigger) ?? "") ?? .leftOption
+        self.autoSelectWeTypeBeforeVoice = defaults.object(forKey: Keys.autoSelectWeTypeBeforeVoice) as? Bool ?? true
+
         self.microphoneID = defaults.string(forKey: Keys.microphoneID) ?? ""
         self.asrBackend = ASRBackend(rawValue: defaults.string(forKey: Keys.asrBackend) ?? "") ?? .appleSpeech
         self.cloudASRPreset = CloudASRPreset(rawValue: defaults.string(forKey: Keys.cloudASRPreset) ?? "") ?? .openAI
@@ -332,6 +349,9 @@ public final class AppSettings {
     }
 
     private enum Keys {
+        static let orbTapVoiceEngine = "flickhalo.orbTapVoiceEngine"
+        static let externalVoiceTrigger = "flickhalo.externalVoiceTrigger"
+        static let autoSelectWeTypeBeforeVoice = "flickhalo.autoSelectWeTypeBeforeVoice"
         static let microphoneID = "flickhalo.microphoneID"
         static let asrBackend = "flickhalo.asrBackend"
         static let cloudASRPreset = "flickhalo.cloudASRPreset"

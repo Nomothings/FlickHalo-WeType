@@ -239,12 +239,30 @@ public final class AppCoordinator {
 
     package func startOrbDictation() {
         guard visualState == .idleOrb, !isSpeechBusy, !isInjecting else { return }
+        if settings.orbTapVoiceEngine == .externalIME {
+            triggerExternalVoiceInput()
+            return
+        }
         setDraftInteractionMode(.streamPreview)
         expandPod(tab: .voice)
         Task {
             guard visualState == .expandedPod, selectedTab == .voice, !isSpeechBusy else { return }
             let empty = draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             await startRecording(purpose: empty ? .dictateNew : .dictateAppend)
+        }
+    }
+
+    public func triggerExternalVoiceInput() {
+        focusMonitor.refreshAccessibilityTrust()
+        guard focusMonitor.isAccessibilityTrusted else {
+            showToast(.warning, "请在「系统设置 → 辅助功能」允许 FlickHalo-WeType")
+            onOpenPermissionsRequested?()
+            return
+        }
+        let trigger = settings.externalVoiceTrigger
+        let autoSelect = settings.autoSelectWeTypeBeforeVoice
+        Task { @MainActor in
+            _ = await WeTypeVoiceBridge.triggerVoice(with: trigger, autoSelectWeType: autoSelect)
         }
     }
 
@@ -280,6 +298,9 @@ public final class AppCoordinator {
                 return
             case .toggleSystemKeyboard:
                 keyboard.toggleSystemKeyboard()
+                return
+            case .triggerExternalVoice:
+                triggerExternalVoiceInput()
                 return
             case .panel(let tab):
                 expandPod(tab: tab)

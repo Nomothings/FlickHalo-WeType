@@ -786,6 +786,12 @@ final class EditableFocusObserver: NSObject {
             recordOwnTouchActivity()
             return
         }
+        // Ignore taps inside floating IME candidate bars / voice bubbles (e.g. WeType)
+        // so selecting a candidate word never dismisses or invalidates the touch keyboard.
+        if WeTypeVoiceBridge.isPointInsideFloatingIMEWindow(cgLocation) {
+            recordOwnTouchActivity()
+            return
+        }
         let now = CACurrentMediaTime()
         let kind = type.rawValue
         // Deduplicate only the same event type when both CGEventTap and NSEvent monitor receive it.
@@ -882,6 +888,11 @@ final class EditableFocusObserver: NSObject {
             return
         }
         let point = screenPoint(for: event) ?? event.locationInWindow
+        if let top = NSScreen.screens.first?.frame.maxY,
+           WeTypeVoiceBridge.isPointInsideFloatingIMEWindow(CGPoint(x: point.x, y: top - point.y)) {
+            recordOwnTouchActivity()
+            return
+        }
         let now = CACurrentMediaTime()
         let kind: UInt32 = switch event.type {
         case .leftMouseDown: CGEventType.leftMouseDown.rawValue

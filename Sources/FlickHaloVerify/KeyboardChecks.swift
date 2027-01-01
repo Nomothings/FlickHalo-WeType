@@ -143,8 +143,12 @@ private func interactionChecks() async -> [(Bool, String)] {
     expect(output.isEmpty && session.composition.raw == "beijing","Changing fields drops queued commits and partially composed text")
     session.invalidate()
     session.enqueue(.glyph("b"),language:.system)
+    session.enqueue(.glyph("?"),language:.system)
+    session.enqueue(.glyph("!"),language:.system)
     await session.flush()
-    expect(output == [.key("b")],"System input source bypasses the built-in dictionary")
+    expect(output == [.key("b"), .key("/", .maskShift), .key("1", .maskShift)],"System input source bypasses the built-in dictionary and maps shifted ASCII punctuation to hardware keys")
+    let defaultFloating = KeyboardLayout.panel(in: CGRect(x: 0, y: 0, width: 1400, height: 850), floating: true, scale: 1, position: nil)
+    expect(defaultFloating.maxX == 1390 && defaultFloating.minY == 10, "Default compact floating keyboard anchors cleanly at the bottom-right corner")
     let count = NSPasteboard.general.changeCount
     output = []
     session.valid = { _ in false }

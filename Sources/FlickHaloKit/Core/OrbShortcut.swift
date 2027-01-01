@@ -3,7 +3,7 @@ import Foundation
 package enum OrbCommand: String, CaseIterable, Codable, Identifiable, Sendable {
     case copy, paste, cut, selectAll, undo, redo
     case returnKey, shiftReturn, tab, space, backspace, forwardDelete, escape
-    case keyboard, touchKeyboard, systemKeyboard, draft, snippets, askAI
+    case keyboard, touchKeyboard, systemKeyboard, externalVoice, draft, snippets, askAI
     case scrollUp, scrollDown, missionControl, screenshot
 
     package var id: Self { self }
@@ -26,6 +26,7 @@ package enum OrbCommand: String, CaseIterable, Codable, Identifiable, Sendable {
         case .keyboard: "快捷键"
         case .touchKeyboard: "触控键盘"
         case .systemKeyboard: "系统键盘"
+        case .externalVoice: "微信语音"
         case .draft: "草稿"
         case .snippets: "短语"
         case .askAI: "问 AI"
@@ -54,6 +55,7 @@ package enum OrbCommand: String, CaseIterable, Codable, Identifiable, Sendable {
         case .keyboard: "command.square"
         case .touchKeyboard: "keyboard"
         case .systemKeyboard: "accessibility"
+        case .externalVoice: "mic.fill"
         case .draft: "square.and.pencil"
         case .snippets: "bookmark"
         case .askAI: "sparkles"
@@ -69,6 +71,7 @@ package enum OrbCommand: String, CaseIterable, Codable, Identifiable, Sendable {
         case panel(PodTab)
         case toggleKeyboard
         case toggleSystemKeyboard
+        case triggerExternalVoice
     }
 
     var destination: Destination {
@@ -88,6 +91,7 @@ package enum OrbCommand: String, CaseIterable, Codable, Identifiable, Sendable {
         case .escape: .key(.escape)
         case .touchKeyboard: .toggleKeyboard
         case .systemKeyboard: .toggleSystemKeyboard
+        case .externalVoice: .triggerExternalVoice
         case .keyboard: .panel(.keystrip)
         case .draft: .panel(.voice)
         case .snippets: .panel(.snippets)

@@ -30,9 +30,12 @@ struct IdleOrbView: View {
     private var scale: CGFloat { coordinator.settings.touchScaleMode.factor }
     private var delay: Double { coordinator.settings.orbMoveDelay }
     private var gestureHelp: String {
+        let tapTitle = coordinator.settings.orbTapVoiceEngine == .externalIME
+            ? "轻点微信语音(\(coordinator.settings.externalVoiceTrigger.shortBadge))"
+            : "轻点听写"
         let pair = coordinator.settings.orbWheel.doubleTap
-        return pair.enabled ? "轻点听写，双击\(pair.shortcut.title)，滑动选择指令，长按移动"
-                            : "轻点听写，滑动选择指令，长按移动"
+        return pair.enabled ? "\(tapTitle)，双击\(pair.shortcut.title)，滑动选择指令，长按移动"
+                            : "\(tapTitle)，滑动选择指令，长按移动"
     }
     private var empty: Bool { coordinator.draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -94,7 +97,7 @@ struct IdleOrbView: View {
         .onHover { hovering = $0 }
         .help(gestureHelp)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(empty ? "开始听写" : "继续听写")
+        .accessibilityLabel(coordinator.settings.orbTapVoiceEngine == .externalIME ? "微信语音" : (empty ? "开始听写" : "继续听写"))
         .accessibilityHint(gestureHelp)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { coordinator.startOrbDictation() }

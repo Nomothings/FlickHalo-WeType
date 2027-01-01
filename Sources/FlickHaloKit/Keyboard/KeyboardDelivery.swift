@@ -90,6 +90,7 @@ extension AdaptiveTextInjector {
     /// through the session event tap as real virtual keycodes with Unicode fallback.
     static func sendKeyboard(_ stroke: Stroke, to target: KeyboardTarget, paste: Bool,
                              allowSecure: Bool = true,
+                             preferSessionTap: Bool = false,
                              source: KeyboardInputSource = .init(), validate: () async -> Bool) async -> Bool {
         guard await validate() else { return false }
         let isSecureTarget = target.secure || IsSecureEventInputEnabled()
@@ -105,7 +106,7 @@ extension AdaptiveTextInjector {
                 stroke,
                 pid: target.pid,
                 allowSecure: allowSecure,
-                viaSession: isSecureTarget
+                viaSession: isSecureTarget || preferSessionTap
             )
         }
         if paste && !isSecureTarget {

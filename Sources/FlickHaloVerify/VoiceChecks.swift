@@ -84,6 +84,21 @@ func voiceChecks(settings: AppSettings) async -> [(Bool, String)] {
         current = RecognitionProbe(emit)
         return current
     }
+    checks.append((
+        settings.orbTapVoiceEngine == .externalIME && settings.externalVoiceTrigger == .leftOption && settings.autoSelectWeTypeBeforeVoice,
+        "Default voice mode targets WeType / external IME with Left Option trigger"
+    ))
+    checks.append((
+        WeTypeVoiceBridge.isWeTypeSource(id: "com.tencent.inputmethod.wetype.pinyin", localizedName: nil)
+            && WeTypeVoiceBridge.isWeTypeSource(id: nil, localizedName: "微信输入法")
+            && !WeTypeVoiceBridge.isWeTypeSource(id: "com.apple.keylayout.ABC", localizedName: "ABC")
+            && WeTypeVoiceBridge.isFloatingIMEOwner(bundleID: "com.tencent.inputmethod.wetype", ownerName: "WeType")
+            && !WeTypeVoiceBridge.isFloatingIMEOwner(bundleID: "com.apple.Safari", ownerName: "Safari"),
+        "WeType input source and floating IME candidate window classifiers match accurately"
+    ))
+    app.startOrbDictation()
+    checks.append((app.visualState == .idleOrb && !app.isSpeechBusy, "Single-tap orb in WeType mode triggers external hotkey without expanding built-in voice pod"))
+    settings.orbTapVoiceEngine = .builtIn
     app.startOrbDictation()
     await waitUntil { app.recordingPurpose == .dictateNew }
     checks.append((app.recordingPurpose == .dictateNew, "Tapping an empty orb enters hands-free dictation"))

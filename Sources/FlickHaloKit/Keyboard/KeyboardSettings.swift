@@ -32,7 +32,7 @@ final class KeyboardPreferences {
         padMiniEnabled = defaults.bool(forKey: "keyboard.padMini")
         split = defaults.bool(forKey: "keyboard.split")
         floating = defaults.bool(forKey: "keyboard.float")
-        language = KeyboardLanguage(rawValue: defaults.string(forKey: "keyboard.language") ?? "") ?? .chinese
+        language = KeyboardLanguage(rawValue: defaults.string(forKey: "keyboard.language") ?? "") ?? .system
     }
 
     private func id(_ screen: NSScreen) -> String {
@@ -88,7 +88,9 @@ struct KeyboardSettings: View {
         }
         Section {
             Picker("输入模式", selection: $prefs.language) {
-                ForEach(KeyboardLanguage.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                Text("系统直通（微信输入法推荐）").tag(KeyboardLanguage.system)
+                Text("简体拼音（内置离线）").tag(KeyboardLanguage.chinese)
+                Text("英文直输").tag(KeyboardLanguage.english)
             }
             Toggle("紧凑浮动", isOn: $prefs.floating)
             Toggle("横屏分体键盘", isOn: $prefs.split)
@@ -122,7 +124,7 @@ struct KeyboardSettings: View {
             }
             if !prefs.notice.isEmpty { Text(prefs.notice).foregroundStyle(.secondary) }
         } footer: {
-            Text("简体拼音可离线组词。安全直输模式会自动绕过拼音词库与剪贴板，仅发送虚拟按键。字母键向下轻滑可直接输入右上角数字或符号，点工具栏表情图标可展开分类符号与常用按键面板。")
+            Text("系统直通模式会将按键经系统事件通道直接透传给微信输入法（WeType）或当前系统输入法，完整复用其云词库、候选栏与中英切换（左下角「中 / 英」发送左 Shift）。如需离线内置词库可随时切回「简体拼音」。")
         }
         Section {
             if prefs.coexist { Text("检测到 erhai-osk 与系统键盘同时启用，若发生重叠请按需关闭系统键盘。") }

@@ -74,7 +74,7 @@ package enum KeyboardLayout {
         let useSplit = usesSplitLayout(in: screen, floating: floating, requested: split)
         let dockedWidth = useSplit ? 1720 * scale : min(1190 * scale, max(760, height * 2.88))
         let width = min(maxWidth, floating ? 626 * scale : dockedWidth)
-        let p = position ?? CGPoint(x: 0.5, y: 0.18)
+        let p = position ?? CGPoint(x: 1.0, y: 0.0)
         var origin = CGPoint(x: screen.minX + 10 + (maxWidth - width) * (floating ? p.x : 0.5),
                              y: screen.minY + 10 + (maxHeight - height) * (floating ? p.y : 0))
         let size = CGSize(width: width, height: height)
