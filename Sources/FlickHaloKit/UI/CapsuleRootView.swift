@@ -104,7 +104,7 @@ private struct ExpandedPodView: View {
             ScreenDragHandle(onMoveDelta: coordinator.movePanelByScreenDelta, onDragEnd: coordinator.finishPanelDrag) {
                 Color.clear.frame(maxWidth: .infinity).frame(height: 34).contentShape(Rectangle())
             }
-            .help("拖移悬浮�?)
+            .help("拖移悬浮窗")
             if NSScreen.screens.count > 1 {
                 ToolButton(symbol: "display.2", title: "移至另一台显示器", action: coordinator.movePanelToNextScreen)
             }
@@ -117,11 +117,11 @@ private struct ExpandedPodView: View {
 
     private var miniKeys: some View {
         HStack(spacing: 6) {
-            miniKey("delete.left", "退�?, .backspace, repeatable: true)
+            miniKey("delete.left", "退格", .backspace, repeatable: true)
             miniKey("arrow.left", "左移", .arrowLeft, repeatable: true)
             miniKey("arrow.right", "右移", .arrowRight, repeatable: true)
             miniKey("arrow.uturn.backward", "撤销", .undo)
-            miniKey("escape", "退�?, .escape)
+            miniKey("escape", "退出", .escape)
             miniKey("return", "回车", .returnKey)
         }
     }
