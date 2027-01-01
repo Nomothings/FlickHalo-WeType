@@ -24,21 +24,21 @@ public struct CapsuleRootView: View {
                 if progress < 0.55 {
                     IdleOrbView(coordinator: coordinator)
                         .frame(width: orb.width - 8, height: orb.height - 8)
-                        .opacity(max(0, 1 - progress * 2.1))
+                        .opacity(Double(max(0, 1 - progress * 2.1)))
                         .allowsHitTesting(!expanded)
                 }
                 if progress > 0.25 {
                     ExpandedPodView(coordinator: coordinator)
                         .frame(width: pod.width - 8, height: pod.height - 8)
                         .scaleEffect(faceScale)
-                        .opacity(min(1, max(0, (progress - 0.25) / 0.66)))
+                        .opacity(Double(min(1, max(0, (progress - 0.25) / 0.66))))
                         .allowsHitTesting(expanded)
                 }
             }
             .frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
             .modifier(FloatingGlass(radius: radius))
-            .opacity(coordinator.settings.idleOrbOpacity + (1 - coordinator.settings.idleOrbOpacity) * progress)
+            .opacity(coordinator.settings.idleOrbOpacity + (1 - coordinator.settings.idleOrbOpacity) * Double(progress))
             .padding(4)
         }
         .environment(\.appearsActive, true)
@@ -104,7 +104,7 @@ private struct ExpandedPodView: View {
             ScreenDragHandle(onMoveDelta: coordinator.movePanelByScreenDelta, onDragEnd: coordinator.finishPanelDrag) {
                 Color.clear.frame(maxWidth: .infinity).frame(height: 34).contentShape(Rectangle())
             }
-            .help("拖移悬浮窗")
+            .help("拖移悬浮�?)
             if NSScreen.screens.count > 1 {
                 ToolButton(symbol: "display.2", title: "移至另一台显示器", action: coordinator.movePanelToNextScreen)
             }
@@ -117,11 +117,11 @@ private struct ExpandedPodView: View {
 
     private var miniKeys: some View {
         HStack(spacing: 6) {
-            miniKey("delete.left", "退格", .backspace, repeatable: true)
+            miniKey("delete.left", "退�?, .backspace, repeatable: true)
             miniKey("arrow.left", "左移", .arrowLeft, repeatable: true)
             miniKey("arrow.right", "右移", .arrowRight, repeatable: true)
             miniKey("arrow.uturn.backward", "撤销", .undo)
-            miniKey("escape", "退出", .escape)
+            miniKey("escape", "退�?, .escape)
             miniKey("return", "回车", .returnKey)
         }
     }
