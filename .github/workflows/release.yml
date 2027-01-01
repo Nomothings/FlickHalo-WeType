@@ -34,8 +34,8 @@ jobs:
 
       - name: Build and run verification suite
         run: |
-          swift build -c debug --product FlickHaloVerify
-          swift run -c debug FlickHaloVerify
+          swift build -c release --product FlickHaloVerify
+          swift run -c release FlickHaloVerify
 
       - name: Build release app bundle (arm64)
         run: |

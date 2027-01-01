@@ -173,7 +173,7 @@ struct VoiceStagingView: View {
         } else {
             HStack(spacing: 1) {
                 Picker("草稿", selection: Binding(get: { coordinator.draftInteractionMode },
-                                              set: coordinator.setDraftInteractionMode)) {
+                                                  set: { coordinator.setDraftInteractionMode($0) })) {
                     ForEach(DraftInteractionMode.allCases) { mode in Text(mode.title).tag(mode) }
                 }
                 .pickerStyle(.segmented)
